@@ -54,6 +54,78 @@ export function armorCombo(pieces: PieceEntry[]): ArmorComboResult {
   }
 }
 
+/** Order in which the greedy fit tries decorations: most skill points first, then smallest slot. */
+function sortDecosForFit(decos: Record<string, DecorationItem>): [string, DecorationItem][] {
+  const total = (deco: DecorationItem): number => Object.values(deco.skills).reduce((s, v) => s + v, 0)
+  return Object.entries(decos).sort((a, b) => total(b[1]) - total(a[1]) || a[1].slotSize - b[1].slotSize)
+}
+
+interface FitOption {
+  slotSize: number
+  /** Points toward the skill this option is listed under. */
+  points: number
+  /** Everything the decoration grants, as parallel arrays of skill id and level. */
+  skillIds: number[]
+  levels: number[]
+}
+
+/**
+ * Allocation-free form of getDecosToFulfillSkills() for the DFS leaves: the same
+ * greedy fit, over slot counts indexed by size, with the deco order worked out
+ * once per search. The two must always agree.
+ *
+ * `skillId` must number the desired skills 0..n-1 in their key order.
+ */
+export function createDecoFitter(decos: Record<string, DecorationItem>, desiredSkills: Record<string, number>, skillId: (name: string) => number) {
+  const sorted = sortDecosForFit(decos)
+  const wanted = Object.entries(desiredSkills).map(([skill, level]) => ({
+    level,
+    options: sorted
+      .filter(([, deco]) => skill in deco.skills)
+      .map(([, deco]): FitOption => ({
+        slotSize: deco.slotSize,
+        points: deco.skills[skill],
+        skillIds: Object.keys(deco.skills).map(skillId),
+        levels: Object.values(deco.skills),
+      })),
+  }))
+  /** Slots left over after the last fit, as counts indexed by size. */
+  const free: number[] = []
+  /** Decorations placed by the last fit. */
+  const used: FitOption[] = []
+
+  const place = (options: FitOption[]): FitOption | undefined => {
+    for (const option of options) {
+      // Smallest free slot that holds the decoration.
+      for (let size = option.slotSize; size < free.length; size++) {
+        if (free[size] > 0) {
+          free[size]--
+          used.push(option)
+          return option
+        }
+      }
+    }
+    return undefined
+  }
+
+  /** `totals[id]` is the armor's own level of a skill; `slotCounts[size]` its slots. */
+  const fit = (totals: number[], slotCounts: number[]): boolean => {
+    for (let size = 0; size < slotCounts.length; size++) free[size] = slotCounts[size]
+    used.length = 0
+    for (let s = 0; s < wanted.length; s++) {
+      let remaining = wanted[s].level - totals[s]
+      while (remaining > 0) {
+        const option = place(wanted[s].options)
+        if (!option) return false
+        remaining -= option.points
+      }
+    }
+    return true
+  }
+
+  return { fit, free, used }
+}
+
 export function getDecosToFulfillSkills(
   decos: Record<string, DecorationItem>,
   desiredSkills: Record<string, number>,
@@ -76,12 +148,7 @@ export function getDecosToFulfillSkills(
 
   const slotPool = [...slotsAvailable].sort((a, b) => a - b)
 
-  const sortedDecos = Object.entries(decos).sort((a, b) => {
-    const totalA = Object.values(a[1].skills).reduce((s, v) => s + v, 0)
-    const totalB = Object.values(b[1].skills).reduce((s, v) => s + v, 0)
-    if (totalB !== totalA) return totalB - totalA
-    return a[1].slotSize - b[1].slotSize
-  })
+  const sortedDecos = sortDecosForFit(decos)
 
   const usedDecos: string[] = []
 

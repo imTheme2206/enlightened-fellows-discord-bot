@@ -1,0 +1,142 @@
+[
+  {
+    "name": "no skills",
+    "input": {
+      "skills": {}
+    },
+    "count": 16,
+    "sha256": "0782e0be372b4a437781186cbb0034a8aecf9627f88931a51699c327c2673bf2"
+  },
+  {
+    "name": "broad single-skill search",
+    "input": {
+      "skills": {
+        "Agitator": 1
+      }
+    },
+    "count": 200,
+    "sha256": "4e66a682ffda8591edb4a0cf165d84d6715f26b0193e24469118e37ee1ed195b"
+  },
+  {
+    "name": "many skills, node-limited",
+    "input": {
+      "skills": {
+        "Antivirus": 3,
+        "Speed Eating": 2,
+        "Maximum Might": 3,
+        "Earplugs": 1,
+        "Agitator": 4,
+        "Weakness Exploit": 5,
+        "Burst": 1
+      }
+    },
+    "count": 200,
+    "sha256": "e448ec7f7f32fe0f2f8d7a6025e4eddc5aaca4a99e5ea66bb5bc2dcccc172e99"
+  },
+  {
+    "name": "set and group skills with weapon piece counts",
+    "input": {
+      "skills": {
+        "Antivirus": 3,
+        "Speed Eating": 2,
+        "Maximum Might": 3,
+        "Earplugs": 1,
+        "Agitator": 4,
+        "Weakness Exploit": 5,
+        "Burst": 1
+      },
+      "setSkills": {
+        "Gore Magala's Tyranny": 1
+      },
+      "groupSkills": {
+        "Lord's Soul": 1
+      },
+      "initialSetCounts": {
+        "Gore Magala's Tyranny": 1
+      },
+      "initialGroupCounts": {
+        "Lord's Soul": 1
+      }
+    },
+    "count": 200,
+    "sha256": "750a6c9332463f2d78340fa0ecf253280fd289582a9ea5d0177b27038f25f59e"
+  },
+  {
+    "name": "slot filters",
+    "input": {
+      "skills": {
+        "Weakness Exploit": 5,
+        "Agitator": 3
+      },
+      "slotFilters": {
+        "3": 2
+      }
+    },
+    "count": 200,
+    "sha256": "8029e3fbd4506cfc85f9d6143a138eb702551e000dc75ac42831576ade145230"
+  },
+  {
+    "name": "low rank",
+    "input": {
+      "skills": {
+        "Speed Eating": 1,
+        "Divine Blessing": 1
+      },
+      "rank": "low"
+    },
+    "count": 200,
+    "sha256": "5e4ab8c5b95a9adca65a98999b55e860282e4bf71b6319217083f9e24742dddf"
+  },
+  {
+    "name": "mandatory and blacklisted armor",
+    "input": {
+      "skills": {
+        "Weakness Exploit": 3,
+        "Burst": 1
+      },
+      "mandatoryArmor": ["Udra Mirehelm Gamma"],
+      "blacklistedArmor": ["Gore Greaves Beta", "Exploiter Charm III"]
+    },
+    "count": 200,
+    "sha256": "309429d7aa4aa0ece91372c94ad6473585f9d479d18f76fa66e02fd16943248c"
+  },
+  {
+    "name": "impossible",
+    "input": {
+      "skills": {
+        "Agitator": 99
+      }
+    },
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "name": "custom talismans with slots and a name shared with armor",
+    "input": {
+      "skills": {
+        "Weakness Exploit": 5,
+        "Agitator": 4,
+        "Antivirus": 3
+      }
+    },
+    "custom": [
+      {
+        "name": "My Charm",
+        "skills": {
+          "Weakness Exploit": 2,
+          "Agitator": 1
+        },
+        "slots": [3, 1]
+      },
+      {
+        "name": "Gore Greaves Beta",
+        "skills": {
+          "Antivirus": 3
+        },
+        "slots": [1, 1, 2]
+      }
+    ],
+    "count": 200,
+    "sha256": "82927e013f8d15ab784484df72416ec9d4ec1fd52e7c34206a2c7f88fdac5786"
+  }
+]
