@@ -5,6 +5,7 @@ import type { CatalogIndexProjection } from './projection'
 import { classifyArtianWeapon } from './artian'
 import type { ArmorCatalogItem, DecorationCatalogItem, MonsterDetail, MonsterListItem, SkillCatalogResponse, WeaponCatalogItem, WeaponCatalogQuery } from './schema'
 import { monsterIconUrl } from './monster-icon'
+import { monsterQuestHealth } from './monster-quest-health'
 import { transcendSlots } from './transcend'
 
 /**
@@ -39,6 +40,7 @@ export abstract class CatalogRepository {
       dataVersion: { hash: m.contentHash, fetchedAt: m.fetchedAt.toISOString() },
       parts: parts.map((p) => ({ id: p.id, kind: p.kind, name: p.name, health: p.health, kinsectEssence: p.kinsectEssence, multipliers: p.multipliers })),
       weaknesses: weaknesses.map((w) => ({ kind: w.kind as MonsterDetail['weaknesses'][number]['kind'], name: w.name, level: w.level, condition: w.condition })),
+      questHealth: monsterQuestHealth(m.name),
     }
   }
 

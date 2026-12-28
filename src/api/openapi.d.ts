@@ -775,6 +775,20 @@ export interface operations {
                             level: number;
                             condition: string | null;
                         }[];
+                        questHealth: {
+                            gameVersion: string;
+                            quests: {
+                                questId: string;
+                                name: string;
+                                stars: number;
+                                /** @enum {string} */
+                                rank: "low" | "high";
+                                /** @enum {string} */
+                                variant: "normal" | "tempered" | "arch-tempered";
+                                health: number;
+                                multiMonster: boolean;
+                            }[];
+                        } | null;
                     };
                 };
             };

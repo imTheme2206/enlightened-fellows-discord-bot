@@ -27,6 +27,10 @@ const detail: MonsterDetail = {
     },
   ],
   weaknesses: [{ kind: 'element', name: 'dragon', level: 1, condition: null }],
+  questHealth: {
+    gameVersion: '1.43.0.0',
+    quests: [{ questId: 'MISSION_109015', name: 'Hunting Exercise: Tempered Rathalos', stars: 9, rank: 'high', variant: 'tempered', health: 39600, multiMonster: false }],
+  },
 }
 
 const req = (url: string) => monstersRoutes.handle(new Request(`http://localhost${url}`))
@@ -48,6 +52,13 @@ describe('monsters routes', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual(detail)
     expect(getMonster).toHaveBeenCalledWith('mon_1')
+  })
+
+  it('returns null quest health for a monster without data', async () => {
+    getMonster.mockResolvedValue({ ...detail, questHealth: null })
+    const res = await req('/monsters/mon_1')
+    expect(res.status).toBe(200)
+    expect((await res.json()).questHealth).toBeNull()
   })
 
   it('returns 404 for an unknown monster', async () => {

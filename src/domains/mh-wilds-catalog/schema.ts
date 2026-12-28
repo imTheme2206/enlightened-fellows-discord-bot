@@ -216,12 +216,32 @@ export const monsterWeaknessSchema = z.object({
   condition: z.string().nullable(),
 })
 
+/** ADR-0017: solo HP by quest, from the generated `quest-health.ts`. */
+export const questVariantSchema = z.enum(['normal', 'tempered', 'arch-tempered'])
+export type QuestVariant = z.infer<typeof questVariantSchema>
+
+export const monsterQuestHealthSchema = z.object({
+  questId: z.string(),
+  name: z.string(),
+  stars: z.number(),
+  rank: z.enum(['low', 'high']),
+  variant: questVariantSchema,
+  /** Solo HP at the middle roll. */
+  health: z.number(),
+  /** True when the value comes from a quest with more than one target. */
+  multiMonster: z.boolean(),
+})
+export type MonsterQuestHealth = z.infer<typeof monsterQuestHealthSchema>
+
 export const monsterDetailSchema = monsterListItemSchema.extend({
   description: z.string(),
   size: z.record(z.string(), z.number()),
   dataVersion: monsterDataVersionSchema,
   parts: z.array(monsterPartSchema),
   weaknesses: z.array(monsterWeaknessSchema),
+  questHealth: z
+    .object({ gameVersion: z.string(), quests: z.array(monsterQuestHealthSchema) })
+    .nullable(),
 })
 export type MonsterDetail = z.infer<typeof monsterDetailSchema>
 

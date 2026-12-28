@@ -27,6 +27,10 @@ _Avoid_: Virtual weapon, weapon template.
 A large monster catalog item with base HP, per-part hitzone multipliers (slash/blunt/pierce/fire/water/thunder/ice/dragon/stun, 0-1), part HP, and weaknesses. Unlike equipment it is replaced when upstream changes (ADR-0015); identity is its canonical name and its `dataVersion` (content hash + fetchedAt) changes whenever its values do. Saved Builds never reference a Monster.
 _Avoid_: Boss, target (the target is the hunter's selection of a Monster and part, a frontend concern).
 
+**Quest HP**:
+A **Monster**'s solo HP in one quest, including its tempered or arch-tempered variant, from a generated static table (ADR-0017). It depends on the quest, not only on stars and variant, and differs from the Monster's base HP.
+_Avoid_: Monster HP alone when a quest's value is meant.
+
 **Working Build**:
 The frontend-owned, locally persisted Set Builder composition before the user explicitly saves it through the API.
 _Avoid_: Server draft, autosaved build.
