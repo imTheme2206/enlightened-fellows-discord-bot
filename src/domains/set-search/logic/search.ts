@@ -31,7 +31,7 @@ export function search(input: SearchInput, index: SetSearchIndex): SearchResult[
   const acceptsSlotFilters =
     desiredSlots.length === 0
       ? undefined
-      : (roll: SearchResult) => {
+      : (roll: Pick<SearchResult, 'freeSlots'>) => {
           const rollFree = [...roll.freeSlots].sort((a, b) => b - a)
           if (rollFree.length < desiredSlots.length) return false
           for (let i = 0; i < desiredSlots.length; i++) {

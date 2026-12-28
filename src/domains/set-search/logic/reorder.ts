@@ -42,31 +42,45 @@ export function prepareResult(data: SearchResult, skillMaxMap: Record<string, nu
   return data
 }
 
+/** The values results are ranked by. */
+export interface RankKeys {
+  defense: number
+  skillTotal: number
+  slot3: number
+  slot2: number
+  freeCount: number
+  /** Discovery order. */
+  order: number
+}
+
+/** Order within the defense band. */
+export function compareInBand(a: RankKeys, b: RankKeys): number {
+  return b.slot3 - a.slot3 || b.slot2 - a.slot2 || b.freeCount - a.freeCount || b.skillTotal - a.skillTotal || b.defense - a.defense || a.order - b.order
+}
+
+/** Order below the defense band. */
+export function compareBelowBand(a: RankKeys, b: RankKeys): number {
+  return b.defense - a.defense || b.skillTotal - a.skillTotal || b.slot3 - a.slot3 || b.slot2 - a.slot2 || b.freeCount - a.freeCount || a.order - b.order
+}
+
+function rankKeys(result: SearchResult): RankKeys {
+  return {
+    defense: result.defense,
+    skillTotal: totalSkillLevels(result),
+    slot3: countSlots(result.freeSlots, 3),
+    slot2: countSlots(result.freeSlots, 2),
+    freeCount: result.freeSlots.length,
+    order: result._originalIndex ?? 0,
+  }
+}
+
 export function comparePreparedResults(a: SearchResult, b: SearchResult, maxDefense: number): number {
   const tierThreshold = maxDefense - DEFENSE_BAND
   const aTopTier = a.defense >= tierThreshold
   const bTopTier = b.defense >= tierThreshold
   if (aTopTier !== bTopTier) return aTopTier ? -1 : 1
 
-  if (aTopTier) {
-    return (
-      countSlots(b.freeSlots, 3) - countSlots(a.freeSlots, 3) ||
-      countSlots(b.freeSlots, 2) - countSlots(a.freeSlots, 2) ||
-      b.freeSlots.length - a.freeSlots.length ||
-      totalSkillLevels(b) - totalSkillLevels(a) ||
-      b.defense - a.defense ||
-      (a._originalIndex ?? 0) - (b._originalIndex ?? 0)
-    )
-  }
-
-  return (
-    b.defense - a.defense ||
-    totalSkillLevels(b) - totalSkillLevels(a) ||
-    countSlots(b.freeSlots, 3) - countSlots(a.freeSlots, 3) ||
-    countSlots(b.freeSlots, 2) - countSlots(a.freeSlots, 2) ||
-    b.freeSlots.length - a.freeSlots.length ||
-    (a._originalIndex ?? 0) - (b._originalIndex ?? 0)
-  )
+  return (aTopTier ? compareInBand : compareBelowBand)(rankKeys(a), rankKeys(b))
 }
 
 export function reorder(dataList: SearchResult[], skillMaxMap: Record<string, number>): SearchResult[] {
